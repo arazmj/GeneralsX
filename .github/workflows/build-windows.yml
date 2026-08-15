@@ -34,17 +34,45 @@ on:
 
 jobs:
   build-windows:
-    name: ${{ inputs.game }}@${{ inputs.preset }}
-    runs-on: windows-latest
-    timeout-minutes: 5
+    name: Deterministic GeneralsMD x86
+    runs-on: windows-2022
+    timeout-minutes: 45
 
     steps:
-      - name: Not Yet Implemented
-        shell: bash
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC x86
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Configure
+        shell: pwsh
         run: |
-          echo "Windows build (SDL3 + DXVK + OpenAL 64-bit) is not yet implemented."
-          echo "See docs/WORKDIR/phases/ for the Windows roadmap."
-          echo ""
-          echo "To run the real build, switch to the branch that has Windows support"
-          echo "and re-run this workflow from that branch."
-          exit 0
+          $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
+          cmake --preset win32-vcpkg `
+            -DRTS_BUILD_GENERALS=OFF `
+            -DRTS_BUILD_ZEROHOUR=ON `
+            -DRTS_BUILD_CORE_TOOLS=OFF `
+            -DRTS_BUILD_ZEROHOUR_TOOLS=OFF `
+            -DSAGE_USE_DETERMINISTIC_MATH=ON
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build --preset win32-vcpkg
+
+      - name: Collect runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Get-ChildItem build/win32-vcpkg -Recurse -File |
+            Where-Object { $_.Extension -in @(".exe", ".dll", ".pdb") } |
+            Copy-Item -Destination artifacts -Force
+
+      - name: Upload runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: generalsxzh-windows-deterministic
+          path: artifacts
+          retention-days: 7
