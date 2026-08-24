@@ -9,6 +9,7 @@ Step-by-step guides for common tasks in GeneralsX.
 | [Installation](INSTALLATION.md) | Install GeneralsX on Linux (Flatpak) or macOS |
 | [Getting the Game Files](GETTING_THE_GAME_FILES.md) | Obtain original game assets (Steam, CrossOver, SteamCMD) |
 | [SagePatch Configuration](SAGEPATCH_CONFIGURATION.md) | Configure camera height, scroll speed, terrain draw distance, and other QoL settings |
+| [Capture a Graphics Baseline](CAPTURE_GRAPHICS_BASELINE.md) | Collect reproducible screenshots, graphics settings, host metadata, and existing logs |
 | [Russian Localization](RUSSIAN_LOCALIZATION.md) | Apply Russian language patch (EN + RU instructions) |
 | [Investigating SyncCrashes](INVESTIGATING_DESYNCS.md) | How to extract and analyze Deep CRC memory buffers to debug network desyncs |
 

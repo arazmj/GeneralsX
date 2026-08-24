@@ -73,6 +73,7 @@ __pycache__/
 /logs/
 GeneralsMD/logs/
 Generals/logs/
+/graphics-baselines/
 
 # vcpkg artifacts (generated dependencies)
 /vcpkg_installed/

@@ -58,10 +58,16 @@ Utilities for large-scale code refactoring and fixes:
 
 ### `qa/` - Quality Assurance & Testing
 
+- `capture-graphics-baseline.py` - Capture reproducible Generals/Zero Hour screenshots, filtered graphics settings, host metadata, and existing text logs
+- `parse_deep_crc.py` - Inspect Deep CRC desync dumps
+
 #### `qa/smoke/` - Smoke Tests
 - `docker-smoke-test-zh.sh` - Quick startup validation (expects crash, checks init output)
 - `run-bundled-game.sh` - Test bundled binary after deployment
 - `collect-flatpak-vulkan-wsi-report.sh` - Collect reproducible Flatpak Vulkan/XCB diagnostics for upstream runtime issues
+
+#### `qa/sync/` - Determinism Tests
+- `run-determinism-harness.sh` - Run a replay and collect synchronization logs
 
 ### `legacy/` - Deprecated & Compatibility
 
