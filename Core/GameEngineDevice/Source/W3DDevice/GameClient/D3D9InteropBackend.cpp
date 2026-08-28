@@ -27,6 +27,10 @@
 #include "Shaders/WorldBloomExtractPSBytecode.h"
 #include "Shaders/WorldCompositePSBytecode.h"
 
+static const GUID kIIDDirect3DTexture9 = {
+	0x85c31227, 0x3de5, 0x4f00, { 0x9b, 0x3a, 0xf1, 0x1a, 0xc3, 0x8c, 0x18, 0xb5 }
+};
+
 template <typename T> static void ReleaseBackendCom(T *&object)
 {
 	if (object != nullptr) {
@@ -296,7 +300,7 @@ public:
 
 		IDirect3DTexture9 *depthTexture = nullptr;
 		HRESULT containerResult = depthSurface->GetContainer(
-			IID_IDirect3DTexture9,
+			kIIDDirect3DTexture9,
 			reinterpret_cast<void **>(&depthTexture));
 		ReleaseBackendCom(depthSurface);
 		if (FAILED(containerResult) || depthTexture == nullptr) {

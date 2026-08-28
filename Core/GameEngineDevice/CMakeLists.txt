@@ -268,9 +268,6 @@ if(WIN32)
         d3d8lib
         milesstub
     )
-    if(GENERALSX_D3D9_INTEROP_INCLUDE_DIR)
-        target_link_libraries(corei_gameenginedevice_public INTERFACE d3d9)
-    endif()
 endif()
 
 # GeneralsX @build BenderAI 13/02/2026 OpenAL audio library for Linux
