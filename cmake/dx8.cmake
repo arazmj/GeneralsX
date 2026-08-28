@@ -19,6 +19,7 @@
 set(DXVK_VERSION "v2.6")
 
 if(SAGE_USE_DX8)
+  set(GENERALSX_D3D9_INTEROP_INCLUDE_DIR "")
   # Windows: Fetch min-dx8-sdk for native DirectX 8
   FetchContent_Declare(
     dx8
@@ -26,6 +27,11 @@ if(SAGE_USE_DX8)
     GIT_TAG        7bddff8c01f5fb931c3cb73d4aa8e66d303d97bc
   )
   FetchContent_MakeAvailable(dx8)
+  # GeneralsX @build Copilot 28/08/2026 Compile optional D3D9 interop when the tracked DXVK bridge is available.
+  set(DXVK_LOCAL_FORK_DIR "${CMAKE_SOURCE_DIR}/references/fbraz3-dxvk")
+  if(EXISTS "${DXVK_LOCAL_FORK_DIR}/include/generalsx_d3d8_interop.h")
+    set(GENERALSX_D3D9_INTEROP_INCLUDE_DIR "${DXVK_LOCAL_FORK_DIR}/include")
+  endif()
   message(STATUS "Using DirectX 8 SDK (Windows native)")
 
 elseif(APPLE AND SAGE_USE_MOLTENVK)
@@ -60,9 +66,9 @@ elseif(APPLE AND SAGE_USE_MOLTENVK)
   message(STATUS "Building DXVK ${DXVK_VERSION} for macOS/${DXVK_HOST_ARCH} with Meson (${MESON_EXECUTABLE})")
 
   include(ExternalProject)
-  # GeneralsX @build BenderAI 13/03/2026 Add explicit source mode to keep remote branch updates deterministic by default.
+  # GeneralsX @build BenderAI 13/03/2026 Prefer the tracked fork so the bridge source and gitlink remain atomic.
   set(DXVK_LOCAL_FORK_DIR "${CMAKE_SOURCE_DIR}/references/fbraz3-dxvk")
-  option(SAGE_DXVK_USE_LOCAL_FORK "Build DXVK from local references/fbraz3-dxvk checkout" OFF)
+  option(SAGE_DXVK_USE_LOCAL_FORK "Build DXVK from the tracked references/fbraz3-dxvk checkout" ON)
 
   if(SAGE_DXVK_USE_LOCAL_FORK AND EXISTS "${DXVK_LOCAL_FORK_DIR}/.git")
     set(DXVK_SOURCE_DIR "${DXVK_LOCAL_FORK_DIR}")
@@ -128,7 +134,7 @@ elseif(APPLE AND SAGE_USE_MOLTENVK)
       BINARY_DIR        ${DXVK_BUILD_DIR}
       DOWNLOAD_COMMAND  ""
       UPDATE_COMMAND    ""
-      PATCH_COMMAND     ""
+      PATCH_COMMAND     git -C ${DXVK_SOURCE_DIR} submodule update --init --recursive
       CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env CC=clang CXX=clang++ "CFLAGS=-arch ${DXVK_HOST_ARCH} -mcpu=apple-m1" "CXXFLAGS=-arch ${DXVK_HOST_ARCH} -mcpu=apple-m1" "LDFLAGS=-arch ${DXVK_HOST_ARCH}" ${VULKAN_SDK_ENV_VAR} ${MESON_EXECUTABLE} setup ${DXVK_BUILD_DIR} ${DXVK_SOURCE_DIR} --native-file ${CMAKE_SOURCE_DIR}/cmake/meson-arm64-native.ini -Ddxvk_native_wsi=sdl3 --buildtype=release --reconfigure
       BUILD_COMMAND     ${NINJA_EXECUTABLE} -C ${DXVK_BUILD_DIR} src/d3d9/libdxvk_d3d9.0.dylib src/d3d8/libdxvk_d3d8.0.dylib
       INSTALL_COMMAND   ""
@@ -144,6 +150,8 @@ elseif(APPLE AND SAGE_USE_MOLTENVK)
       GIT_TAG           ${DXVK_REMOTE_REF}
       # GeneralsX @build copilot 01/04/2026 Keep pinned commit fetch reliable across clean CI builds.
       GIT_SHALLOW       FALSE
+      GIT_SUBMODULES    include/vulkan include/spirv include/native/directx subprojects/libdisplay-info
+      GIT_SUBMODULES_RECURSE TRUE
       SOURCE_DIR        ${DXVK_SOURCE_DIR}
       BINARY_DIR        ${DXVK_BUILD_DIR}
       CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env CC=clang CXX=clang++ "CFLAGS=-arch ${DXVK_HOST_ARCH} -mcpu=apple-m1" "CXXFLAGS=-arch ${DXVK_HOST_ARCH} -mcpu=apple-m1" "LDFLAGS=-arch ${DXVK_HOST_ARCH}" ${VULKAN_SDK_ENV_VAR} ${MESON_EXECUTABLE} setup ${DXVK_BUILD_DIR} ${DXVK_SOURCE_DIR} --native-file ${CMAKE_SOURCE_DIR}/cmake/meson-arm64-native.ini -Ddxvk_native_wsi=sdl3 --buildtype=release --reconfigure
@@ -175,14 +183,21 @@ elseif(APPLE AND SAGE_USE_MOLTENVK)
   )
 
   # Export path so other cmake files know where the headers are
-  set(DXVK_INCLUDE_DIR "${DXVK_SOURCE_DIR}/include/native" CACHE PATH "DXVK native headers")
+  set(DXVK_INCLUDE_DIR "${DXVK_SOURCE_DIR}/include/native" CACHE PATH "DXVK native headers" FORCE)
+  if(EXISTS "${DXVK_SOURCE_DIR}/include/generalsx_d3d8_interop.h")
+    set(GENERALSX_D3D9_INTEROP_INCLUDE_DIR "${DXVK_SOURCE_DIR}/include" CACHE PATH "GeneralsX D3D8 bridge headers" FORCE)
+  else()
+    # The pinned remote fallback predates the optional bridge and must retain the fixed-function build.
+    set(GENERALSX_D3D9_INTEROP_INCLUDE_DIR "" CACHE PATH "GeneralsX D3D8 bridge headers" FORCE)
+  endif()
   # GeneralsX @build felipebraz 10/06/2025 Mirror lowercase dxvk_SOURCE_DIR that FetchContent sets on Linux
   # so CompatLib/CMakeLists.txt check works on macOS as well (CACHE PATH survives auto-regeneration)
-  set(dxvk_SOURCE_DIR "${DXVK_SOURCE_DIR}" CACHE PATH "DXVK source directory (macOS)")
+  set(dxvk_SOURCE_DIR "${DXVK_SOURCE_DIR}" CACHE PATH "DXVK source directory (macOS)" FORCE)
   message(STATUS "DXVK source directory: ${DXVK_SOURCE_DIR}")
   message(STATUS "DXVK d3d8 library:     ${DXVK_D3D8_LIB}")
 
 else()
+  set(GENERALSX_D3D9_INTEROP_INCLUDE_DIR "")
   # Linux: Fetch pre-built DXVK native binary for DirectX→Vulkan translation
   # Native 32-bit and 64-bit Linux binaries (.so)
   FetchContent_Declare(

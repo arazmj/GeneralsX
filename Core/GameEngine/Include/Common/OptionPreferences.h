@@ -56,6 +56,32 @@ public:
 		AntiAliasingMode_Count
 	};
 
+	// GeneralsX @feature Copilot 25/08/2026 Describe opt-in modern post-process antialiasing modes.
+	enum ModernPostProcessAAMode CPP_11(: Int)
+	{
+		ModernPostProcessAAMode_OFF = 0,
+		ModernPostProcessAAMode_FXAA,
+		ModernPostProcessAAMode_Count
+	};
+
+	// GeneralsX @feature Copilot 25/08/2026 Describe opt-in modern tone-mapping modes.
+	enum ModernToneMappingMode CPP_11(: Int)
+	{
+		ModernToneMappingMode_OFF = 0,
+		ModernToneMappingMode_ACES,
+		ModernToneMappingMode_Count
+	};
+
+	// GeneralsX @feature Copilot 25/08/2026 Describe reduced-resolution bloom quality tiers.
+	enum ModernBloomQuality CPP_11(: Int)
+	{
+		ModernBloomQuality_OFF = 0,
+		ModernBloomQuality_LOW,
+		ModernBloomQuality_MEDIUM,
+		ModernBloomQuality_HIGH,
+		ModernBloomQuality_Count
+	};
+
 	Bool loadFromIniFile();
 
 	WW3D::MultiSampleModeEnum getAntiAliasing() const;
@@ -114,6 +140,19 @@ public:
 	Bool getUseHeatEffects();
 	Bool getDynamicLODEnabled();
 	Bool getFPSLimitEnabled();
+	// GeneralsX @feature Copilot 25/08/2026 Expose conservative modern-renderer settings without changing legacy defaults.
+	Bool getModernGraphicsEnabled() const;
+	ModernPostProcessAAMode getModernPostProcessAAMode() const;
+	ModernToneMappingMode getModernToneMappingMode() const;
+	ModernBloomQuality getModernBloomQuality() const;
+	Bool getModernColorGradingEnabled() const;
+	Bool getModernSsaoEnabled() const;
+	Real getModernBloomIntensity() const;
+	Real getModernBloomThreshold() const;
+	Real getModernColorExposure() const;
+	Real getModernColorContrast() const;
+	Real getModernColorSaturation() const;
+	Real getModernGraphicsGpuBudgetMs() const;
 	Bool getBuildingOcclusionEnabled();
 	Int getParticleCap();
 

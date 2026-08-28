@@ -1932,6 +1932,15 @@ void W3DView::draw()
 		W3DShaderManager::filterPostRender(m_viewFilter, m_viewFilterMode, deltaScroll, doExtraRender);
 	}
 
+	Int postProcessX = 0;
+	Int postProcessY = 0;
+	getOrigin(&postProcessX, &postProcessY);
+	W3DShaderManager::applyWorldPostProcess(
+		postProcessX,
+		postProcessY,
+		getWidth(),
+		getHeight());
+
 	if( TheGlobalData->m_debugAI )
 	{
 		if (TheAI->pathfinder()->getDebugPath())

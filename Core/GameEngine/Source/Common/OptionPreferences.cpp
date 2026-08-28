@@ -46,6 +46,26 @@
 
 #include "GameNetwork/IPEnumeration.h"
 
+#include <cmath>
+#include <cstdlib>
+
+namespace
+{
+Bool parseFiniteReal(const char *text, Real *value)
+{
+	char *end = nullptr;
+	const double parsed = std::strtod(text, &end);
+	const Real converted = static_cast<Real>(parsed);
+	if (end == text || *end != '\0' || !std::isfinite(parsed) || !std::isfinite(static_cast<double>(converted)))
+	{
+		return FALSE;
+	}
+
+	*value = converted;
+	return TRUE;
+}
+}
+
 OptionPreferences::OptionPreferences()
 {
 	loadFromIniFile();
@@ -675,6 +695,188 @@ Bool OptionPreferences::getFPSLimitEnabled()
 		return TRUE;
 	}
 	return FALSE;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Keep the modern renderer disabled unless the user explicitly opts in.
+Bool OptionPreferences::getModernGraphicsEnabled() const
+{
+	OptionPreferences::const_iterator it = find("ModernGraphics");
+	return it != end() && stricmp(it->second.str(), "yes") == 0;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Parse the modern post-process antialiasing mode with an off fallback.
+OptionPreferences::ModernPostProcessAAMode OptionPreferences::getModernPostProcessAAMode() const
+{
+	OptionPreferences::const_iterator it = find("ModernPostProcessAA");
+	if (it != end() && stricmp(it->second.str(), "fxaa") == 0)
+	{
+		return ModernPostProcessAAMode_FXAA;
+	}
+
+	return ModernPostProcessAAMode_OFF;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Parse LDR-safe ACES tone mapping with an off fallback.
+OptionPreferences::ModernToneMappingMode OptionPreferences::getModernToneMappingMode() const
+{
+	OptionPreferences::const_iterator it = find("ModernToneMapping");
+	if (it != end() && stricmp(it->second.str(), "aces") == 0)
+	{
+		return ModernToneMappingMode_ACES;
+	}
+
+	return ModernToneMappingMode_OFF;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Parse reduced-resolution bloom quality with an off fallback.
+OptionPreferences::ModernBloomQuality OptionPreferences::getModernBloomQuality() const
+{
+	OptionPreferences::const_iterator it = find("ModernBloom");
+	if (it != end())
+	{
+		if (stricmp(it->second.str(), "low") == 0)
+		{
+			return ModernBloomQuality_LOW;
+		}
+		if (stricmp(it->second.str(), "medium") == 0)
+		{
+			return ModernBloomQuality_MEDIUM;
+		}
+		if (stricmp(it->second.str(), "high") == 0)
+		{
+			return ModernBloomQuality_HIGH;
+		}
+	}
+
+	return ModernBloomQuality_OFF;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Keep color grading opt-in independently of tone mapping.
+Bool OptionPreferences::getModernColorGradingEnabled() const
+{
+	OptionPreferences::const_iterator it = find("ModernColorGrading");
+	return it != end() && stricmp(it->second.str(), "yes") == 0;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Keep depth-dependent ambient occlusion opt-in.
+Bool OptionPreferences::getModernSsaoEnabled() const
+{
+	OptionPreferences::const_iterator it = find("ModernSSAO");
+	return it != end() && stricmp(it->second.str(), "yes") == 0;
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Bound bloom intensity for predictable LDR composition.
+Real OptionPreferences::getModernBloomIntensity() const
+{
+	const Real defaultIntensity = 0.35f;
+	OptionPreferences::const_iterator it = find("ModernBloomIntensity");
+	if (it == end())
+	{
+		return defaultIntensity;
+	}
+
+	Real intensity;
+	if (!parseFiniteReal(it->second.str(), &intensity))
+	{
+		return defaultIntensity;
+	}
+
+	return clamp(0.0f, intensity, 2.0f);
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Bound the linear-LDR bloom threshold.
+Real OptionPreferences::getModernBloomThreshold() const
+{
+	const Real defaultThreshold = 0.70f;
+	OptionPreferences::const_iterator it = find("ModernBloomThreshold");
+	if (it == end())
+	{
+		return defaultThreshold;
+	}
+
+	Real threshold;
+	if (!parseFiniteReal(it->second.str(), &threshold))
+	{
+		return defaultThreshold;
+	}
+
+	return clamp(0.25f, threshold, 1.0f);
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Bound modern color exposure around an identity default.
+Real OptionPreferences::getModernColorExposure() const
+{
+	const Real defaultExposure = 1.0f;
+	OptionPreferences::const_iterator it = find("ModernColorExposure");
+	if (it == end())
+	{
+		return defaultExposure;
+	}
+
+	Real exposure;
+	if (!parseFiniteReal(it->second.str(), &exposure))
+	{
+		return defaultExposure;
+	}
+
+	return clamp(0.50f, exposure, 2.0f);
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Bound modern color contrast around an identity default.
+Real OptionPreferences::getModernColorContrast() const
+{
+	const Real defaultContrast = 1.0f;
+	OptionPreferences::const_iterator it = find("ModernColorContrast");
+	if (it == end())
+	{
+		return defaultContrast;
+	}
+
+	Real contrast;
+	if (!parseFiniteReal(it->second.str(), &contrast))
+	{
+		return defaultContrast;
+	}
+
+	return clamp(0.75f, contrast, 1.25f);
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Bound modern color saturation around an identity default.
+Real OptionPreferences::getModernColorSaturation() const
+{
+	const Real defaultSaturation = 1.0f;
+	OptionPreferences::const_iterator it = find("ModernColorSaturation");
+	if (it == end())
+	{
+		return defaultSaturation;
+	}
+
+	Real saturation;
+	if (!parseFiniteReal(it->second.str(), &saturation))
+	{
+		return defaultSaturation;
+	}
+
+	return clamp(0.0f, saturation, 1.5f);
+}
+
+// GeneralsX @feature Copilot 25/08/2026 Bound the nonblocking GPU pass budget to a safe configurable range.
+Real OptionPreferences::getModernGraphicsGpuBudgetMs() const
+{
+	const Real defaultBudgetMs = 1.5f;
+	OptionPreferences::const_iterator it = find("ModernGraphicsGpuBudgetMs");
+	if (it == end())
+	{
+		return defaultBudgetMs;
+	}
+
+	Real budgetMs;
+	if (!parseFiniteReal(it->second.str(), &budgetMs) || budgetMs <= 0.0f)
+	{
+		return defaultBudgetMs;
+	}
+
+	return clamp(0.25f, budgetMs, 5.0f);
 }
 
 Bool OptionPreferences::get3DShadowsEnabled()

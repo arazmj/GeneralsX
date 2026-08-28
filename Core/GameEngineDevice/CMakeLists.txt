@@ -30,6 +30,10 @@ set(GAMEENGINEDEVICE_SRC
     Include/W3DDevice/GameClient/Module/W3DTracerDraw.h
     Include/W3DDevice/GameClient/Module/W3DTreeDraw.h
     Include/W3DDevice/GameClient/Module/W3DTruckDraw.h
+    Include/W3DDevice/GameClient/D3D9InteropBackend.h
+    Include/W3DDevice/GameClient/D3D9StateGuard.h
+    Include/W3DDevice/GameClient/ModernGraphicsMath.h
+    Include/W3DDevice/GameClient/ModernGraphicsSettings.h
     Include/W3DDevice/GameClient/TerrainTex.h
     Include/W3DDevice/GameClient/TileData.h
 #    Include/W3DDevice/GameClient/W3DAssetManager.h
@@ -63,6 +67,7 @@ set(GAMEENGINEDEVICE_SRC
 #    Include/W3DDevice/GameClient/W3DRoadBuffer.h
 #    Include/W3DDevice/GameClient/W3DScene.h
     Include/W3DDevice/GameClient/W3DShaderManager.h
+    Include/W3DDevice/GameClient/W3DPostProcessPipeline.h
 #    Include/W3DDevice/GameClient/W3DShadow.h
 #    Include/W3DDevice/GameClient/W3DShroud.h
     Include/W3DDevice/GameClient/W3DSmudge.h
@@ -137,6 +142,10 @@ set(GAMEENGINEDEVICE_SRC
     Source/W3DDevice/GameClient/GUI/W3DGameWindow.cpp
     Source/W3DDevice/GameClient/GUI/W3DGameWindowManager.cpp
     Source/W3DDevice/GameClient/HeightMap.cpp
+    Source/W3DDevice/GameClient/D3D9InteropBackend.cpp
+    Source/W3DDevice/GameClient/D3D9StateGuard.cpp
+    Source/W3DDevice/GameClient/ModernGraphicsMath.cpp
+    Source/W3DDevice/GameClient/ModernGraphicsSettings.cpp
 #    Source/W3DDevice/GameClient/Shadow/W3DBufferManager.cpp
 #    Source/W3DDevice/GameClient/Shadow/W3DProjectedShadow.cpp
 #    Source/W3DDevice/GameClient/Shadow/W3DShadow.cpp
@@ -165,6 +174,7 @@ set(GAMEENGINEDEVICE_SRC
 #    Source/W3DDevice/GameClient/W3DRoadBuffer.cpp
 #    Source/W3DDevice/GameClient/W3DScene.cpp
     Source/W3DDevice/GameClient/W3DShaderManager.cpp
+    Source/W3DDevice/GameClient/W3DPostProcessPipeline.cpp
 #    Source/W3DDevice/GameClient/W3DShroud.cpp
     Source/W3DDevice/GameClient/W3DSmudge.cpp
     Source/W3DDevice/GameClient/W3DSnow.cpp
@@ -231,6 +241,15 @@ target_sources(corei_gameenginedevice_private INTERFACE ${GAMEENGINEDEVICE_SRC})
 target_include_directories(corei_gameenginedevice_public INTERFACE
     Include
 )
+
+if(GENERALSX_D3D9_INTEROP_INCLUDE_DIR)
+    target_include_directories(corei_gameenginedevice_private INTERFACE
+        ${GENERALSX_D3D9_INTEROP_INCLUDE_DIR}
+    )
+    target_compile_definitions(corei_gameenginedevice_private INTERFACE
+        GENERALSX_D3D9_INTEROP_AVAILABLE=1
+    )
+endif()
 
 target_link_libraries(corei_gameenginedevice_private INTERFACE
     corei_always

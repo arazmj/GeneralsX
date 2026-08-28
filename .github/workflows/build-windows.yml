@@ -51,6 +51,7 @@ jobs:
           ref: ${{ inputs.checkout_ref || github.ref }}
           fetch-depth: 0
           fetch-tags: true
+          submodules: recursive
 
       - name: Configure MSVC x86
         uses: ilammy/msvc-dev-cmd@v1

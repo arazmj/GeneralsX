@@ -58,6 +58,7 @@
 #include "Lib/BaseType.h"
 #include "Common/file.h"
 #include "Common/FileSystem.h"
+#include "W3DDevice/GameClient/W3DPostProcessPipeline.h"
 #include "W3DDevice/GameClient/W3DShaderManager.h"
 #include "W3DDevice/GameClient/W3DShroud.h"
 #include "W3DDevice/GameClient/HeightMap.h"
@@ -114,6 +115,7 @@ IDirect3DSurface8 *W3DShaderManager::m_oldRenderSurface=nullptr;	///<previous re
 IDirect3DTexture8 *W3DShaderManager::m_renderTexture=nullptr;		///<texture into which rendering will be redirected.
 IDirect3DSurface8 *W3DShaderManager::m_newRenderSurface=nullptr;	///<new render target inside m_renderTexture
 IDirect3DSurface8 *W3DShaderManager::m_oldDepthSurface=nullptr;	///<previous depth buffer surface
+static W3DPostProcessPipeline *s_worldPostProcessPipeline = nullptr;
 /*===========================================================================================*/
 /*=========      Screen Shaders	=============================================================*/
 /*===========================================================================================*/
@@ -2634,6 +2636,11 @@ void W3DShaderManager::init()
 {
 	int i,j;
 
+	if (s_worldPostProcessPipeline == nullptr) {
+		s_worldPostProcessPipeline = new W3DPostProcessPipeline();
+	}
+	s_worldPostProcessPipeline->initialize(DX8Wrapper::_Get_D3D_Device8());
+
 	D3DSURFACE_DESC desc;
 	// For now, check & see if we are gf3 or higher on the food chain.
 
@@ -2715,6 +2722,11 @@ void W3DShaderManager::init()
 //=============================================================================
 void W3DShaderManager::shutdown()
 {
+	if (s_worldPostProcessPipeline != nullptr) {
+		s_worldPostProcessPipeline->shutdown();
+		delete s_worldPostProcessPipeline;
+		s_worldPostProcessPipeline = nullptr;
+	}
 	SAFE_RELEASE(m_newRenderSurface);
 	SAFE_RELEASE(m_renderTexture);
 	SAFE_RELEASE(m_oldRenderSurface);
@@ -2735,6 +2747,13 @@ void W3DShaderManager::shutdown()
 		{
 			W3DFilters[i]->shutdown();
 		}
+	}
+}
+
+void W3DShaderManager::applyWorldPostProcess(Int x, Int y, Int width, Int height)
+{
+	if (s_worldPostProcessPipeline != nullptr) {
+		s_worldPostProcessPipeline->renderWorld(x, y, width, height);
 	}
 }
 
@@ -3827,8 +3846,6 @@ void FlatTerrainShaderPixelShader::reset()
 
 	DX8Wrapper::Invalidate_Cached_Render_States();
 }
-
-
 
 
 
